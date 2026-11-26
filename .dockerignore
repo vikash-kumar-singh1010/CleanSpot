@@ -1,0 +1,13 @@
+
+.vs/
+.vscode/
+bin/
+obj/
+.git/
+.gitignore
+*.user
+*.suo
+secrets.json
+.env
+.env.*
+wwwroot/uploads/
