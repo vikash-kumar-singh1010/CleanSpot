@@ -1,0 +1,369 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CleanSpot</title>
+
+    <style>
+        :root {
+            --primary: #16865c;
+            --primary-dark: #106b49;
+            --dark: #142c26;
+            --muted: #687a73;
+            --background: #f7faf8;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--dark);
+            background: var(--white);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .navbar {
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 7%;
+            background: white;
+            border-bottom: 1px solid #edf1ee;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            width: 39px;
+            height: 39px;
+            background: var(--primary);
+            color: white;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 22px;
+        }
+
+        .brand span:last-child {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 35px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #53645d;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .login-link {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 23px;
+            border-radius: 9px;
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            border: 1px solid var(--primary);
+            transition: .2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .menu-toggle {
+            display: none;
+            border: 0;
+            background: none;
+            font-size: 27px;
+            cursor: pointer;
+        }
+
+        .site-footer {
+            background: #142c26;
+            color: #d4e2db;
+            padding: 55px 7% 25px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 50px;
+            padding-bottom: 40px;
+        }
+
+        .footer-brand {
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .footer-description {
+            color: #aabdb3;
+            line-height: 1.8;
+            max-width: 360px;
+            font-size: 14px;
+        }
+
+        .footer-title {
+            color: white;
+            font-size: 15px;
+            margin-bottom: 18px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            font-size: 14px;
+            color: #b8c9c0;
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            border-top: 1px solid #345047;
+            padding-top: 22px;
+            font-size: 13px;
+            color: #aabdb3;
+            text-align: center;
+        }
+
+        @@media(max-width: 850px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 78px;
+                left: 0;
+                right: 0;
+                padding: 25px;
+                background: white;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 22px;
+                border-bottom: 1px solid #edf1ee;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-actions {
+                gap: 12px;
+            }
+
+            .login-link {
+                display: none;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-about {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @@media(max-width: 480px) {
+            .brand {
+                font-size: 21px;
+            }
+
+            .nav-actions .btn {
+                padding: 10px 13px;
+                font-size: 12px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .footer-about {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="navbar">
+        <a asp-controller="Home" asp-action="Index" class="brand">
+            <span class="brand-icon">✓</span>
+            <span>Clean<span>Spot</span></span>
+        </a>
+
+        <nav class="nav-links" id="navLinks">
+            <a href="/#home">Home</a>
+            <a href="/#categories">Categories</a>
+            <a href="/#how-it-works">How It Works</a>
+            <a href="/#about">About Us</a>
+        </nav>
+
+        
+        <div class="nav-actions">
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated)
+            {
+                <span class="login-link">
+                    Welcome, @User.Identity.Name
+                </span>
+
+                <form asp-controller="Auth" asp-action="Logout" method="post"
+                      style="display:inline;">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn">
+                        Logout
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Auth" asp-action="Login"
+                   class="login-link">Login</a>
+
+                <a asp-controller="Auth" asp-action="Register"
+                   class="btn">Register</a>
+            }
+
+            <button class="menu-toggle" id="menuToggle"
+                    aria-label="Toggle navigation">
+                ☰
+            </button>
+
+        </div>
+
+    </header>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-grid">
+
+            <div class="footer-about">
+                <div class="footer-brand">✓ CleanSpot</div>
+                <p class="footer-description">
+                    Together, let's make our cities cleaner, safer
+                    and better places to live. Report public issues
+                    and help create a positive change in your community.
+                </p>
+            </div>
+
+            <div>
+                <h3 class="footer-title">Quick Links</h3>
+                <div class="footer-links">
+                    <a href="/#home">Home</a>
+                    <a href="/#categories">Categories</a>
+                    <a href="/#how-it-works">How It Works</a>
+                    <a href="/Home/Privacy">Privacy Policy</a>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="footer-title">Get Involved</h3>
+                <div class="footer-links">
+                    <a href="/#get-started">Report an Issue</a>
+                    <a href="/#get-started">Track Complaint</a>
+                    <a href="/#about">About CleanSpot</a>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © @DateTime.Now.Year CleanSpot. All rights reserved.
+            Making communities better, together.
+        </div>
+    </footer>
+
+    <script>
+        const menuToggle = document.getElementById("menuToggle");
+        const navLinks = document.getElementById("navLinks");
+
+        menuToggle.addEventListener("click", function () {
+            navLinks.classList.toggle("open");
+        });
+
+        navLinks.querySelectorAll("a").forEach(link => {
+            link.addEventListener("click", function () {
+                navLinks.classList.remove("open");
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

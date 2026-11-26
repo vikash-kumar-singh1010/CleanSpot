@@ -1,0 +1,370 @@
+﻿@model CleanSpot.ViewModels.LoginViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Login - CleanSpot";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | CleanSpot</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f3f8f5;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 950px;
+            min-height: 560px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 45px rgba(0,0,0,0.08);
+        }
+
+        .left-panel {
+            background: #176b50;
+            color: white;
+            padding: 55px 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .brand {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .left-panel h1 {
+            font-size: 36px;
+            line-height: 1.2;
+            margin-bottom: 18px;
+        }
+
+        .left-panel p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: #e1f1e9;
+        }
+
+        .right-panel {
+            padding: 45px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+            .right-panel h2 {
+                font-size: 29px;
+                color: #173d30;
+                margin-bottom: 10px;
+            }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 22px;
+            font-size: 14px;
+        }
+
+        .role-heading {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .role-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .role-option {
+            position: relative;
+        }
+
+            .role-option input {
+                position: absolute;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+        .role-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            min-height: 95px;
+            padding: 12px;
+            border: 1.5px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #444;
+            text-align: center;
+        }
+
+            .role-card .role-icon {
+                font-size: 25px;
+            }
+
+            .role-card strong {
+                font-size: 14px;
+            }
+
+            .role-card small {
+                font-size: 11px;
+                color: #777;
+                font-weight: normal;
+            }
+
+        .role-option input:checked + .role-card {
+            border-color: #176b50;
+            background: #eff8f3;
+            color: #176b50;
+            box-shadow: 0 0 0 2px rgba(23,107,80,0.08);
+        }
+
+        .role-option input:focus-visible + .role-card {
+            outline: 2px solid #176b50;
+            outline-offset: 3px;
+        }
+
+        .form-group {
+            margin-top: 17px;
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 9px;
+            color: #333;
+        }
+
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #176b50;
+            box-shadow: 0 0 0 3px rgba(23,107,80,0.1);
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            font-size: 14px;
+            color: #555;
+        }
+
+            .remember label {
+                margin: 0;
+                font-weight: normal;
+            }
+
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background: #176b50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+            .login-btn:hover {
+                background: #10543e;
+            }
+
+        .register-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+            color: #666;
+        }
+
+            .register-link a {
+                color: #176b50;
+                font-weight: bold;
+                text-decoration: none;
+            }
+
+        .error-message {
+            color: #d93025;
+            font-size: 13px;
+            margin-top: 6px;
+            display: block;
+        }
+
+        .validation-summary-errors {
+            color: #d93025;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        @@media (max-width: 700px) {
+            .login-container {
+                grid-template-columns: 1fr;
+                max-width: 430px;
+            }
+
+            .left-panel {
+                padding: 30px;
+                min-height: 190px;
+            }
+
+                .left-panel h1 {
+                    font-size: 27px;
+                }
+
+            .right-panel {
+                padding: 30px 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="left-panel">
+            <div class="brand">CleanSpot.</div>
+
+            <h1>Welcome Back!</h1>
+
+            <p>
+                Your cleaner, better community starts here.
+                Sign in to manage your account and stay connected
+                with your community.
+            </p>
+        </div>
+
+        <div class="right-panel">
+
+            <h2>Sign In</h2>
+            <p class="subtitle">Choose your account type and enter your details.</p>
+
+            <form asp-controller="Auth" asp-action="Login" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary-errors"></div>
+
+                <div class="role-heading">I want to sign in as</div>
+
+                <div class="role-options">
+
+                    <div class="role-option">
+                        <input asp-for="Role"
+                               type="radio"
+                               id="citizenRole"
+                               value="Citizen" />
+
+                        <label for="citizenRole" class="role-card">
+                            <span class="role-icon">👤</span>
+                            <strong>Citizen</strong>
+                            <small>Report and track issues</small>
+                        </label>
+                    </div>
+
+                    <div class="role-option">
+                        <input asp-for="Role"
+                               type="radio"
+                               id="adminRole"
+                               value="Admin" />
+
+                        <label for="adminRole" class="role-card">
+                            <span class="role-icon">🛡️</span>
+                            <strong>Admin</strong>
+                            <small>Manage complaints</small>
+                        </label>
+                    </div>
+
+                </div>
+
+                <span asp-validation-for="Role"
+                      class="error-message"></span>
+
+                <div class="form-group">
+                    <label asp-for="Email">Email Address</label>
+
+                    <input asp-for="Email"
+                           type="email"
+                           placeholder="Enter your email" />
+
+                    <span asp-validation-for="Email"
+                          class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Password</label>
+
+                    <input asp-for="Password"
+                           type="password"
+                           placeholder="Enter your password" />
+
+                    <span asp-validation-for="Password"
+                          class="error-message"></span>
+                </div>
+
+                <div class="remember">
+                    <input asp-for="RememberMe" type="checkbox" />
+                    <label asp-for="RememberMe">Remember me</label>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Login to CleanSpot
+                </button>
+
+            </form>
+
+            <div class="register-link">
+                Don't have an account?
+                <a asp-controller="Auth" asp-action="Register">
+                    Create Account
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

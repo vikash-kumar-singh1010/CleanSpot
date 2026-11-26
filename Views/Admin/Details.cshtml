@@ -1,0 +1,645 @@
+﻿@model CleanSpot.Models.Report
+
+@{
+    ViewData["Title"] = "Complaint Details";
+    Layout = "_Layout";
+
+    var history = Model.StatusHistory
+        ?? new List<CleanSpot.Models.ReportStatusUpdate>();
+
+    var suggestedDepartment = Model.Category?.Trim() switch
+    {
+        "Road" => "Road & Infrastructure",
+        "Lighting" => "Electricity Department",
+        "Waste" => "Municipal Sanitation",
+        "Water" => "Water Supply Department",
+        "Public Property" => "Public Works Department",
+        _ => ""
+    };
+
+    var departments = new[]
+    {
+        "Road & Infrastructure",
+        "Electricity Department",
+        "Municipal Sanitation",
+        "Water Supply Department",
+        "Public Works Department"
+    };
+
+    var selectedDepartment = !string.IsNullOrWhiteSpace(Model.AssignedDepartment)
+        ? Model.AssignedDepartment
+        : suggestedDepartment;
+}
+
+<style>
+    .details-container {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+        .details-header h1 {
+            color: #173d30;
+            font-size: 30px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .details-header p {
+            color: #718078;
+            margin: 0;
+        }
+
+    .back-link {
+        color: #16845b;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+        .back-link:hover {
+            color: #106c49;
+        }
+
+    .details-card {
+        background: white;
+        border: 1px solid #e5eee8;
+        border-radius: 14px;
+        padding: 26px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.03);
+    }
+
+    .section-title {
+        color: #173d30;
+        font-size: 19px;
+        font-weight: 750;
+        margin-bottom: 22px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .info-item label {
+        display: block;
+        color: #89958e;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        margin-bottom: 7px;
+    }
+
+    .info-item p {
+        color: #173d30;
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 7px;
+        background: #fff2df;
+        color: #a76500;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .description-box {
+        background: #f7faf8;
+        padding: 18px;
+        border-radius: 9px;
+        color: #52665a;
+        line-height: 1.7;
+        margin-top: 25px;
+        white-space: pre-wrap;
+    }
+
+    .complaint-photo {
+        display: block;
+        max-width: 100%;
+        width: 420px;
+        max-height: 350px;
+        object-fit: contain;
+        border-radius: 10px;
+        margin-top: 15px;
+        border: 1px solid #e5eee8;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            color: #173d30;
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #dce7df;
+        border-radius: 8px;
+        color: #173d30;
+        font-size: 14px;
+        background: white;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #16845b;
+            box-shadow: 0 0 0 3px rgba(22,132,91,.10);
+        }
+
+    textarea.form-control {
+        min-height: 115px;
+        resize: vertical;
+    }
+
+    .save-btn {
+        background: #16845b;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .save-btn:hover {
+            background: #106c49;
+            transform: translateY(-1px);
+        }
+
+    .assignment-info {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .assignment-item {
+        background: #f7faf8;
+        border: 1px solid #e5eee8;
+        border-radius: 9px;
+        padding: 16px;
+    }
+
+        .assignment-item label {
+            display: block;
+            color: #89958e;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        .assignment-item p {
+            color: #173d30;
+            font-size: 14px;
+            font-weight: 700;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+    .suggestion-note {
+        background: #eef8f2;
+        color: #26734f;
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 20px;
+        line-height: 1.6;
+    }
+
+    .history-item {
+        position: relative;
+        border-left: 3px solid #16845b;
+        padding: 3px 0 22px 20px;
+        margin-left: 7px;
+    }
+
+        .history-item:last-child {
+            padding-bottom: 0;
+            border-left-color: transparent;
+        }
+
+        .history-item::before {
+            content: "";
+            position: absolute;
+            left: -7px;
+            top: 0;
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            background: #16845b;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #dcefe5;
+        }
+
+        .history-item h4 {
+            color: #173d30;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0 0 6px;
+        }
+
+        .history-item p {
+            color: #65736b;
+            font-size: 14px;
+            margin: 0 0 6px;
+            line-height: 1.6;
+        }
+
+        .history-item small {
+            color: #89958e;
+            font-size: 12px;
+        }
+
+    .alert-success {
+        background: #e5f5ec;
+        color: #16845b;
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .alert-danger {
+        background: #fff0f0;
+        color: #b42318;
+        padding: 13px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    @@media(max-width: 600px) {
+        .details-container {
+            margin: 20px auto;
+            padding: 14px;
+        }
+
+        .details-header h1 {
+            font-size: 25px;
+        }
+
+        .details-card {
+            padding: 18px;
+        }
+
+        .info-grid,
+        .assignment-info {
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+
+        .save-btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="details-container">
+
+    <div class="details-header">
+        <div>
+            <h1>Complaint Details</h1>
+            <p>Review citizen information and manage complaint progress.</p>
+        </div>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="back-link">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <!-- Complaint Information -->
+    <div class="details-card">
+
+        <h2 class="section-title">Citizen & Complaint Information</h2>
+
+        <div class="info-grid">
+
+            <div class="info-item">
+                <label>Citizen Name</label>
+                <p>@Model.UserName</p>
+            </div>
+
+            <div class="info-item">
+                <label>Category</label>
+                <p>@Model.Category</p>
+            </div>
+
+            <div class="info-item">
+                <label>Complaint Title</label>
+                <p>@Model.Title</p>
+            </div>
+
+            <div class="info-item">
+                <label>Location</label>
+                <p>@Model.Location</p>
+            </div>
+
+            <div class="info-item">
+                <label>Current Status</label>
+                <p>
+                    <span class="status-badge">@Model.Status</span>
+                </p>
+            </div>
+
+            <div class="info-item">
+                <label>Submitted On</label>
+                <p>@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</p>
+            </div>
+
+            <div class="info-item">
+                <label>Complaint ID</label>
+                <p>@Model.Id</p>
+            </div>
+
+        </div>
+
+        <div class="description-box">
+            <strong>Complaint Description</strong>
+
+            <br />
+            <br />
+
+            @Model.Description
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+        {
+            <div style="margin-top: 25px;">
+
+                <h3 class="section-title">Uploaded Complaint Photo</h3>
+
+                <a href="@Model.PhotoPath"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <img src="@Model.PhotoPath"
+                         alt="Citizen complaint photo"
+                         class="complaint-photo" />
+
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- Department Assignment -->
+    <div class="details-card">
+
+        <h2 class="section-title">Department Assignment</h2>
+
+        <div class="assignment-info">
+
+            <div class="assignment-item">
+                <label>Currently Assigned Department</label>
+                <p>
+                    @(string.IsNullOrWhiteSpace(Model.AssignedDepartment)
+                        ? "Not assigned yet"
+                        : Model.AssignedDepartment)
+                </p>
+            </div>
+
+            <div class="assignment-item">
+                <label>Assigned By</label>
+                <p>
+                    @(string.IsNullOrWhiteSpace(Model.AssignedBy)
+                        ? "Not assigned yet"
+                        : Model.AssignedBy)
+                </p>
+            </div>
+
+            <div class="assignment-item">
+                <label>Assignment Date</label>
+                <p>
+                    @(Model.AssignedAt.HasValue
+                        ? Model.AssignedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                        : "Not assigned yet")
+                </p>
+            </div>
+
+            <div class="assignment-item">
+                <label>Complaint Category</label>
+                <p>@Model.Category</p>
+            </div>
+
+        </div>
+
+        @if (string.IsNullOrWhiteSpace(Model.AssignedDepartment))
+        {
+            <div class="suggestion-note">
+                <strong>Department suggestion:</strong>
+
+                @if (!string.IsNullOrWhiteSpace(suggestedDepartment))
+                {
+                    <span>
+                        Based on the <strong>@Model.Category</strong> category,
+                        we recommend assigning this complaint to
+                        <strong>@suggestedDepartment</strong>.
+                    </span>
+                }
+                else
+                {
+                    <span>
+                        No automatic department suggestion is available for this category.
+                        Please select the appropriate department.
+                    </span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="suggestion-note">
+                This complaint has already been assigned.
+                You can select another department below if reassignment is required.
+            </div>
+        }
+
+        <form asp-controller="Admin"
+              asp-action="AssignDepartment"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="id"
+                   value="@Model.Id" />
+
+            <div class="form-group">
+
+                <label for="department">Select Responsible Department</label>
+
+                <select id="department"
+                        name="department"
+                        class="form-control"
+                        required>
+
+                    <option value="">-- Select Department --</option>
+
+                    @foreach (var department in departments)
+                    {
+                        if (selectedDepartment == department)
+                        {
+                            <option value="@department" selected>
+                                @department
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@department">
+                                @department
+                            </option>
+                        }
+                    }
+
+                </select>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+                @(string.IsNullOrWhiteSpace(Model.AssignedDepartment)
+                    ? "Assign Department"
+                    : "Reassign Department")
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Update Status -->
+    <div class="details-card">
+
+        <h2 class="section-title">Update Complaint Status</h2>
+
+        <form asp-controller="Admin"
+              asp-action="UpdateStatus"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="id"
+                   value="@Model.Id" />
+
+            <div class="form-group">
+
+                <label for="status">New Status</label>
+
+                <select id="status"
+                        name="status"
+                        class="form-control"
+                        required>
+
+                    <option value="Pending"
+                            selected="@(Model.Status == "Pending")">
+                        Pending
+                    </option>
+
+                    <option value="Under Review"
+                            selected="@(Model.Status == "Under Review")">
+                        Under Review
+                    </option>
+
+                    <option value="In Progress"
+                            selected="@(Model.Status == "In Progress")">
+                        In Progress
+                    </option>
+
+                    <option value="Resolved"
+                            selected="@(Model.Status == "Resolved")">
+                        Resolved
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="note">Update Note</label>
+
+                <textarea id="note"
+                          name="note"
+                          class="form-control"
+                          placeholder="Write an update for the citizen..."
+                          required
+                          maxlength="500"></textarea>
+
+            </div>
+
+            <button type="submit" class="save-btn">
+                Save Status Update
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Complaint History -->
+    <div class="details-card">
+
+        <h2 class="section-title">Complaint History</h2>
+
+        @if (history.Any())
+        {
+            @foreach (var item in history.OrderByDescending(h => h.UpdatedAt))
+            {
+                <div class="history-item">
+
+                    <h4>@item.Status</h4>
+
+                    <p>@item.Note</p>
+
+                    <small>
+                        @item.UpdatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                    </small>
+
+                </div>
+            }
+        }
+        else
+        {
+            <p style="color: #718078;">
+                No tracking history available.
+            </p>
+        }
+
+    </div>
+
+</div>

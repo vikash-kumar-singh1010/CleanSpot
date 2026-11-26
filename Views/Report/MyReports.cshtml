@@ -1,0 +1,464 @@
+﻿@model List<CleanSpot.Models.Report>
+
+@{
+    ViewData["Title"] = "My Complaints";
+    Layout = "_Layout";
+}
+
+<style>
+    .my-reports {
+        max-width: 1100px;
+        margin: 55px auto;
+        padding: 20px;
+    }
+
+    .reports-heading h1 {
+        color: #173d30;
+        font-size: 34px;
+        font-weight: 800;
+    }
+
+    .reports-heading p {
+        color: #718078;
+        margin: 10px 0 30px;
+    }
+
+    .report-card {
+        background: white;
+        border: 1px solid #e5eee8;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 22px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.035);
+    }
+
+    .report-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .report-category {
+        color: #16845b;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .report-title {
+        color: #173d30;
+        font-size: 21px;
+        font-weight: 700;
+        margin: 8px 0;
+    }
+
+    .report-description {
+        color: #65736b;
+        line-height: 1.6;
+        margin: 12px 0;
+    }
+
+    .report-meta {
+        color: #78857e;
+        font-size: 14px;
+        margin-top: 12px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        background: #fff4d6;
+        color: #946200;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .report-photo {
+        width: 150px;
+        height: 110px;
+        object-fit: cover;
+        border-radius: 9px;
+        margin-top: 14px;
+    }
+
+    /* Responsible Department */
+    .department-section {
+        margin-top: 22px;
+        padding: 17px 18px;
+        background: #f3faf6;
+        border: 1px solid #dcefe4;
+        border-radius: 10px;
+    }
+
+    .department-heading {
+        color: #173d30;
+        font-size: 14px;
+        font-weight: 750;
+        margin-bottom: 9px;
+    }
+
+    .department-name {
+        color: #16845b;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .department-date {
+        color: #718078;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .department-pending {
+        color: #946200;
+        background: #fff8e7;
+        border: 1px solid #f3e4bd;
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .tracking-section {
+        margin-top: 28px;
+        padding-top: 23px;
+        border-top: 1px solid #edf1ee;
+    }
+
+    .tracking-heading {
+        color: #173d30;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 23px;
+    }
+
+    .timeline {
+        display: flex;
+        align-items: flex-start;
+        position: relative;
+        justify-content: space-between;
+        gap: 5px;
+    }
+
+    .timeline-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+        min-width: 0;
+    }
+
+        .timeline-step:not(:last-child)::after {
+            content: "";
+            position: absolute;
+            height: 3px;
+            background: #e4ebe6;
+            width: calc(100% - 34px);
+            top: 14px;
+            left: calc(50% + 17px);
+        }
+
+        .timeline-step.completed:not(:last-child)::after {
+            background: #16845b;
+        }
+
+    .timeline-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #edf1ee;
+        color: #8b9890;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 0 auto 10px;
+        font-size: 13px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+    }
+
+    .timeline-step.completed .timeline-circle {
+        background: #16845b;
+        color: white;
+    }
+
+    .timeline-label {
+        color: #89958e;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
+    .timeline-step.completed .timeline-label {
+        color: #16845b;
+    }
+
+    .timeline-note {
+        background: #f5faf7;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-top: 22px;
+        color: #52665a;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+        .timeline-note strong {
+            color: #173d30;
+        }
+
+    .empty-state {
+        text-align: center;
+        background: #f7faf8;
+        padding: 55px 20px;
+        border-radius: 14px;
+        border: 1px dashed #cbd9d0;
+    }
+
+        .empty-state h3 {
+            color: #173d30;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #718078;
+        }
+
+    .new-report-btn {
+        display: inline-block;
+        margin-top: 18px;
+        background: #16845b;
+        color: white;
+        padding: 12px 22px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+        .new-report-btn:hover {
+            background: #106c49;
+            color: white;
+        }
+
+    @@media(max-width: 600px) {
+        .my-reports {
+            margin: 25px auto;
+        }
+
+        .reports-heading h1 {
+            font-size: 27px;
+        }
+
+        .report-card {
+            padding: 18px;
+        }
+
+        .timeline-label {
+            font-size: 10px;
+        }
+
+        .timeline-step:not(:last-child)::after {
+            width: calc(100% - 27px);
+            left: calc(50% + 14px);
+            top: 12px;
+        }
+
+        .timeline-circle {
+            width: 26px;
+            height: 26px;
+        }
+    }
+</style>
+
+<div class="my-reports">
+
+    <div class="reports-heading">
+        <h1>My Complaints</h1>
+        <p>Track and manage the issues you have reported in your community.</p>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty-state">
+            <h3>No complaints yet</h3>
+            <p>You haven't submitted any complaints.</p>
+
+            <a asp-controller="Report"
+               asp-action="Create"
+               class="new-report-btn">
+                Report an Issue
+            </a>
+        </div>
+    }
+    else
+    {
+        @foreach (var report in Model)
+        {
+            var history = report.StatusHistory
+                ?? new List<CleanSpot.Models.ReportStatusUpdate>();
+
+            var stages = new[]
+            {
+                "Submitted",
+                "Under Review",
+                "In Progress",
+                "Resolved"
+            };
+
+            int currentStage = history
+                .Select(h => Array.IndexOf(stages, h.Status))
+                .DefaultIfEmpty(-1)
+                .Max();
+
+            // Make Submitted the default stage for new complaints.
+            if (currentStage < 0)
+            {
+                currentStage = 0;
+            }
+
+            <div class="report-card">
+
+                <div class="report-top">
+                    <div>
+                        <div class="report-category">
+                            @report.Category
+                        </div>
+
+                        <div class="report-title">
+                            @report.Title
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="status">
+                            @report.Status
+                        </span>
+                    </div>
+                </div>
+
+                <div class="report-description">
+                    @report.Description
+                </div>
+
+                <div class="report-meta">
+                    <strong>Location:</strong> @report.Location
+                </div>
+
+                <div class="report-meta">
+                    <strong>Submitted:</strong>
+                    @report.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(report.PhotoPath))
+                {
+                    <div>
+                        <img src="@report.PhotoPath"
+                             alt="Complaint photo"
+                             class="report-photo" />
+                    </div>
+                }
+
+                <!-- Responsible Department -->
+                <div class="department-section">
+
+                    <div class="department-heading">
+                        Responsible Department
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(report.AssignedDepartment))
+                    {
+                        <p class="department-name">
+                            @report.AssignedDepartment
+                        </p>
+
+                        @if (report.AssignedAt.HasValue)
+                        {
+                            <div class="department-date">
+                                Assigned on:
+                                @report.AssignedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="department-pending">
+                            Your complaint has been received.
+                            The responsible department has not been assigned yet.
+                            You will be able to see the department details here once assigned.
+                        </div>
+                    }
+
+                </div>
+
+                <div class="tracking-section">
+
+                    <div class="tracking-heading">
+                        Complaint Tracking
+                    </div>
+
+                    <div class="timeline">
+
+                        @for (int i = 0; i < stages.Length; i++)
+                        {
+                            bool completed = i <= currentStage;
+
+                            <div class="timeline-step @(completed ? "completed" : "")">
+
+                                <div class="timeline-circle">
+                                    @if (completed)
+                                    {
+                                        <span>✓</span>
+                                    }
+                                    else
+                                    {
+                                        <span>@(i + 1)</span>
+                                    }
+                                </div>
+
+                                <div class="timeline-label">
+                                    @stages[i]
+                                </div>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    @if (history.Any())
+                    {
+                        var latestUpdate = history
+                            .OrderByDescending(h => h.UpdatedAt)
+                            .First();
+
+                        <div class="timeline-note">
+                            <strong>Latest Update:</strong>
+                            @latestUpdate.Note
+                            <br />
+                            <span>
+                                @latestUpdate.UpdatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                            </span>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="timeline-note">
+                            Your complaint has been received. Tracking updates will appear here.
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+        }
+    }
+
+    <a asp-controller="Report"
+       asp-action="Create"
+       class="new-report-btn">
+        + Report Another Issue
+    </a>
+
+</div>
