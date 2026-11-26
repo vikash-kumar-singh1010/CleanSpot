@@ -2,7 +2,6 @@
 using MongoDB.Driver;
 using MongoDB.Bson;
 using CleanSpot.Models;
-using System.Security.Authentication;
 
 namespace CleanSpot.Services
 {
@@ -29,16 +28,12 @@ namespace CleanSpot.Services
             var settings =
                 MongoClientSettings.FromConnectionString(connectionString);
 
-            settings.SslSettings = new SslSettings
-            {
-                EnabledSslProtocols = SslProtocols.Tls12
-            };
-
+            // Allow .NET to negotiate TLS automatically.
             settings.ServerSelectionTimeout =
-                TimeSpan.FromSeconds(15);
+                TimeSpan.FromSeconds(30);
 
             settings.ConnectTimeout =
-                TimeSpan.FromSeconds(15);
+                TimeSpan.FromSeconds(30);
 
             var client = new MongoClient(settings);
 
@@ -47,7 +42,6 @@ namespace CleanSpot.Services
 
         public IMongoDatabase Database => _database;
 
-        // Test MongoDB connection
         public async Task<bool> TestConnectionAsync()
         {
             try
@@ -66,7 +60,6 @@ namespace CleanSpot.Services
             }
         }
 
-        // Get all users
         public async Task<List<User>> GetUsersAsync()
         {
             var collection =
@@ -77,7 +70,6 @@ namespace CleanSpot.Services
             ).ToListAsync();
         }
 
-        // Find user by email
         public async Task<User?> GetUserByEmailAsync(string email)
         {
             var collection =
@@ -88,7 +80,6 @@ namespace CleanSpot.Services
             ).FirstOrDefaultAsync();
         }
 
-        // Create new user
         public async Task CreateUserAsync(User user)
         {
             var collection =
@@ -97,7 +88,6 @@ namespace CleanSpot.Services
             await collection.InsertOneAsync(user);
         }
 
-        // Create new complaint report
         public async Task CreateReportAsync(Report report)
         {
             var collection =
@@ -106,7 +96,6 @@ namespace CleanSpot.Services
             await collection.InsertOneAsync(report);
         }
 
-        // Get complaints submitted by a particular user
         public async Task<List<Report>> GetReportsByUserIdAsync(
             string userId)
         {
@@ -119,7 +108,6 @@ namespace CleanSpot.Services
                 .ToListAsync();
         }
 
-        // Get all complaints for Admin Dashboard
         public async Task<List<Report>> GetAllReportsAsync()
         {
             var collection =
@@ -131,7 +119,6 @@ namespace CleanSpot.Services
                 .ToListAsync();
         }
 
-        // Get one complaint using its ID
         public async Task<Report?> GetReportByIdAsync(string reportId)
         {
             if (!ObjectId.TryParse(reportId, out _))
@@ -145,7 +132,6 @@ namespace CleanSpot.Services
                 .FirstOrDefaultAsync();
         }
 
-        // Update complaint status and save tracking history
         public async Task<bool> UpdateReportStatusAsync(
             string reportId,
             string status,
@@ -178,7 +164,6 @@ namespace CleanSpot.Services
             return result.ModifiedCount > 0;
         }
 
-        // Assign a complaint to a responsible department
         public async Task<bool> AssignReportDepartmentAsync(
             string reportId,
             string department,
